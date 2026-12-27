@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f5f5f7">
+<meta name="description" content="不是枯燥的填空表單，而是一張會呼吸的 AI 對話配方卡。點一下句子裡發光的字卡就能換角度，讓初學者 10 秒學會怎麼問 AI 才準。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PromptCard — 讓 AI 聽懂你話的質感配方卡">
+<meta property="og:description" content="告別枯燥表單。點選句中詞卡自由組合角色、語氣與避雷條件，一鍵複製給 ChatGPT / Gemini。">
+<title>PromptCard — 讓 AI 聽懂你話的質感配方卡</title>
+<style>
+  :root {
+    --bg: #f5f5f7;
+    --ink: #1d1d1f;
+    --muted: #6e6e73;
+    --glass: rgba(255, 255, 255, 0.78);
+    --surface: #ffffff;
+    --hairline: rgba(0, 0, 0, 0.07);
+    --hairline-strong: rgba(0, 0, 0, 0.12);
+    --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.03), 0 28px 64px rgba(0, 0, 0, 0.07);
+    --shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.14), 0 0 0 0.5px rgba(0, 0, 0, 0.08);
+    --dot-ok: #30d158;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang TC", "Noto Sans TC", sans-serif;
+    background:
+      radial-gradient(920px 560px at 82% -6%, rgba(212, 219, 240, 0.58), transparent 64%),
+      radial-gradient(760px 520px at 8% 12%, rgba(242, 229, 214, 0.52), transparent 60%),
+      radial-gradient(640px 420px at 50% 96%, rgba(214, 235, 228, 0.36), transparent 64%),
+      var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    padding-bottom: 72px;
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: -0.01em;
+  }
+  .shell { max-width: 900px; margin: 0 auto; padding: 24px 20px; }
+
+  /* Minimal Topbar */
+  header {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    margin-bottom: 38px;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .logo {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: linear-gradient(180deg, #2d2d30 0%, #151517 100%);
+    color: #fff; display: grid; place-items: center;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  }
+  .logo svg { width: 17px; height: 17px; }
+  .brand-name { font-weight: 650; font-size: 16.5px; letter-spacing: -0.02em; }
+  .brand-sub { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .header-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 550; color: var(--muted);
+    background: var(--glass); backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border: 0.5px solid var(--hairline-strong);
+    padding: 6px 12px; border-radius: 999px; font-variant-numeric: tabular-nums;
+  }
+  .pill.strong { color: var(--ink); font-weight: 600; }
+  .pill.hidden { display: none; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--dot-ok); box-shadow: 0 0 0 3px rgba(48,209,88,.18); }
+
+  /* Editorial Hero */
+  .hero { text-align: center; margin-bottom: 28px; }
+  .eyebrow {
+    font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0.06em;
+    margin-bottom: 10px;
+  }
+  .hero h1 {
+    font-size: clamp(28px, 4.8vw, 44px); font-weight: 700;
+    letter-spacing: -0.038em; line-height: 1.15; margin-bottom: 10px;
+  }
+  .hero p { color: var(--muted); font-size: 15px; max-width: 540px; margin: 0 auto; line-height: 1.6; }
+
+  /* Scene Mood Switcher */
+  .scenes {
+    display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 22px;
+  }
+  .scene-btn {
+    border: 0.5px solid var(--hairline-strong); background: var(--glass);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    color: #3a3a3c; padding: 9px 16px; border-radius: 999px;
+    font-size: 13.5px; font-weight: 550; cursor: pointer;
+    transition: all .18s cubic-bezier(.25,.8,.25,1);
+  }
+  .scene-btn:hover { background: #fff; color: var(--ink); transform: translateY(-1px); }
+  .scene-btn.active {
+    background: var(--ink); color: #fff; border-color: var(--ink);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+  }
+
+  /* Centerpiece: Living Editorial Recipe Card (NO FORM VIBE) */
+  .recipe-card {
+    position: relative;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    border: 0.5px solid rgba(255, 255, 255, 0.9);
+    border-radius: 28px;
+    padding: clamp(28px, 5vw, 52px) clamp(22px, 5vw, 48px);
+    box-shadow: var(--shadow-card);
+    margin-bottom: 18px;
+  }
+  .card-meta {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    margin-bottom: 26px; padding-bottom: 16px; border-bottom: 0.5px solid var(--hairline);
+  }
+  .card-tag { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0.04em; }
+  .shuffle-btn {
+    border: 0.5px solid var(--hairline-strong); background: rgba(245, 245, 247, 0.9);
+    color: var(--ink); padding: 5px 12px; border-radius: 999px;
+    font-size: 12px; font-weight: 550; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px; transition: all .15s;
+  }
+  .shuffle-btn:hover { background: #e8e8ed; }
+
+  /* The Living Sentence */
+  .sentence {
+    font-size: clamp(20px, 3vw, 27px);
+    font-weight: 500;
+    line-height: 1.95;
+    letter-spacing: -0.02em;
+    color: #2c2c2e;
+    word-break: keep-all;
+  }
+  .chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 0.92em; font-weight: 650;
+    padding: 3px 13px; margin: 0 3px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    cursor: pointer; vertical-align: baseline;
+    line-height: 1.42;
+    transition: transform .16s cubic-bezier(.25,.8,.25,1), box-shadow .16s ease, filter .16s ease;
+    position: relative;
+  }
+  .chip:hover { transform: translateY(-1.5px); filter: brightness(0.97); }
+  .chip:active { transform: scale(0.98); }
+  .chip.open { box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08); }
+  .chip::after {
+    content: ""; display: inline-block; width: 0; height: 0; margin-left: 2px;
+    border-left: 3.5px solid transparent; border-right: 3.5px solid transparent;
+    border-top: 4px solid currentColor; opacity: 0.45;
+  }
+
+  /* Soft Curated Botanical / Mineral Palette for Chips */
+  .c-role   { background: #eef2ff; color: #3730a3; border-color: rgba(79, 70, 229, 0.16); }
+  .c-target { background: #ecfdf5; color: #065f46; border-color: rgba(5, 150, 105, 0.16); }
+  .c-tone   { background: #fff7ed; color: #9a3412; border-color: rgba(234, 88, 12, 0.16); }
+  .c-output { background: #f3f0ff; color: #5b21b6; border-color: rgba(124, 58, 237, 0.16); }
+  .c-focus  { background: #f0f9ff; color: #075985; border-color: rgba(2, 132, 199, 0.16); }
+  .c-avoid  { background: #fff1f2; color: #9f1239; border-color: rgba(225, 29, 72, 0.14); }
+
+  .hint-strip {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    margin-top: 28px; padding-top: 18px; border-top: 0.5px solid var(--hairline);
+    font-size: 12px; color: var(--muted);
+  }
+  .legend-dot { display: inline-flex; align-items: center; gap: 5px; }
+  .sw { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  /* Action Bar */
+  .actions {
+    display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap;
+    margin-top: 24px;
+  }
+  .btn-main {
+    border: none; border-radius: 999px; padding: 14px 28px;
+    font-size: 15px; font-weight: 600; letter-spacing: -0.01em;
+    background: linear-gradient(180deg, #2b2b2e 0%, #151517 100%);
+    color: #fff; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    transition: transform .14s ease, opacity .15s ease;
+  }
+  .btn-main:hover { opacity: .93; transform: translateY(-1px); }
+  .btn-main:active { transform: scale(0.98); }
+  .btn-ghost {
+    border: 0.5px solid var(--hairline-strong); border-radius: 999px; padding: 14px 20px;
+    font-size: 14px; font-weight: 600; color: var(--ink);
+    background: var(--glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    cursor: pointer; transition: background .15s ease;
+  }
+  .btn-ghost:hover { background: #fff; }
+  .toast {
+    text-align: center; font-size: 13px; font-weight: 600; color: #059669;
+    margin-top: 12px; min-height: 20px;
+  }
+
+  /* Compare Drawer (How Beginners Learn Why It Works) */
+  .compare-box {
+    background: var(--glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border: 0.5px solid var(--hairline-strong);
+    border-radius: 20px; padding: 20px 22px; margin-top: 16px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+  }
+  @media (max-width: 640px) { .compare-box { grid-template-columns: 1fr; } }
+  .compare-box.hidden { display: none; }
+  .cmp-col h3 { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 8px; }
+  .cmp-bad {
+    background: rgba(0, 0, 0, 0.035); border-radius: 12px; padding: 14px;
+    font-size: 14px; color: var(--muted); line-height: 1.65;
+  }
+  .cmp-good {
+    background: #fff; border: 0.5px solid var(--hairline-strong); border-radius: 12px; padding: 14px;
+    font-size: 14px; color: var(--ink); line-height: 1.65;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  }
+  .cmp-note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+  /* Floating macOS Popover Picker */
+  .popover-backdrop {
+    position: fixed; inset: 0; z-index: 90; display: none;
+  }
+  .popover-backdrop.show { display: block; }
+  .popover {
+    position: fixed; z-index: 100; width: min(340px, calc(100vw - 28px));
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    border-radius: 18px; padding: 14px;
+    box-shadow: var(--shadow-pop);
+    display: none;
+    animation: popIn .15s cubic-bezier(.2,.9,.3,1);
+  }
+  .popover.show { display: block; }
+  @keyframes popIn {
+    from { opacity: 0; transform: translateY(6px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .pop-title {
+    font-size: 11.5px; font-weight: 700; color: var(--muted); letter-spacing: 0.04em;
+    margin-bottom: 10px; padding: 0 2px;
+  }
+  .pop-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+  .pop-opt {
+    border: 0.5px solid var(--hairline-strong); background: #f5f5f7; color: var(--ink);
+    padding: 7px 12px; border-radius: 10px; font-size: 13.5px; font-weight: 550; cursor: pointer;
+    transition: all .12s ease;
+  }
+  .pop-opt:hover { background: #e8e8ed; }
+  .pop-opt.selected { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .pop-custom {
+    display: flex; gap: 6px; padding-top: 10px; border-top: 0.5px solid var(--hairline);
+  }
+  .pop-custom input {
+    flex: 1; border: 0.5px solid var(--hairline-strong); border-radius: 9px;
+    padding: 8px 10px; font-size: 15px; background: #fff; color: var(--ink); outline: none;
+  }
+  .pop-custom button {
+    border: none; background: var(--ink); color: #fff; border-radius: 9px;
+    padding: 0 13px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+
+  footer { text-align: center; margin-top: 38px; font-size: 12px; color: var(--muted); }
+  footer a { color: var(--ink); text-decoration: none; border-bottom: 0.5px solid var(--hairline-strong); }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg>
+      </div>
+      <div>
+        <span class="brand-name">PromptCard</span>
+        <span class="brand-sub">AI 對話配方卡</span>
+      </div>
+    </div>
+    <div class="header-pills">
+      <span class="pill strong hidden" id="liveStatsPill"></span>
+      <span class="pill"><span class="dot"></span>零 Token・本機產生</span>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">不是填空表單，而是讓你點著玩的句型畫布</div>
+    <h1>點一下句子裡的字卡，AI 立刻聽懂你要什麼</h1>
+    <p>初學者不用背咒語。像拼磁鐵一樣換掉幾個詞，就能把模糊的念頭變成一句讓 ChatGPT、Gemini 一次寫到位的提問。</p>
+  </section>
+
+  <div class="scenes" id="sceneBar"></div>
+
+  <article class="recipe-card">
+    <div class="card-meta">
+      <span class="card-tag" id="cardTag">配方卡 01 · 職場回信</span>
+      <button type="button" class="shuffle-btn" onclick="shuffleCard()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+        隨機換一組
+      </button>
+    </div>
+
+    <div class="sentence" id="sentenceMount"></div>
+
+    <div class="hint-strip">
+      <span class="legend-dot"><i class="sw" style="background:#6366f1"></i>角色</span>
+      <span class="legend-dot"><i class="sw" style="background:#10b981"></i>對象</span>
+      <span class="legend-dot"><i class="sw" style="background:#f97316"></i>語氣</span>
+      <span class="legend-dot"><i class="sw" style="background:#8b5cf6"></i>輸出</span>
+      <span class="legend-dot"><i class="sw" style="background:#0ea5e9"></i>重點</span>
+      <span class="legend-dot"><i class="sw" style="background:#f43f5e"></i>避雷</span>
+      <span style="margin-left:auto;">點任何一張色卡即可替換或自訂</span>
+    </div>
+  </article>
+
+  <div class="actions">
+    <button type="button" class="btn-main" onclick="copyPrompt()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      複製給 ChatGPT / Gemini
+    </button>
+    <button type="button" class="btn-ghost" id="toggleCmpBtn" onclick="toggleCompare()">看看為什麼這樣問更好</button>
+  </div>
+  <div class="toast" id="toastMsg"></div>
+
+  <section class="compare-box hidden" id="compareBox">
+    <div class="cmp-col">
+      <h3>一般新手問法（結果通常很空泛）</h3>
+      <div class="cmp-bad" id="cmpBad"></div>
+      <div class="cmp-note">缺少對象、語氣跟避雷條件，AI 只能用罐頭語氣亂猜。</div>
+    </div>
+    <div class="cmp-col">
+      <h3>這張配方卡組出的問法（一次到位）</h3>
+      <div class="cmp-good" id="cmpGood"></div>
+      <div class="cmp-note">明確鎖定「誰在說、說給誰聽、什麼語氣、不要什麼」。</div>
+    </div>
+  </section>
+
+  <footer>
+    PromptCard · 寫完文章想一鍵變漂亮 Word？試試 <a href="https://cheerhuan.github.io/wordfixer/">WordFixer</a>
+  </footer>
+</div>
+
+<!-- Floating Tactile Popover -->
+<div class="popover-backdrop" id="backdrop" onclick="closePop()"></div>
+<div class="popover" id="popover">
+  <div class="pop-title" id="popTitle"></div>
+  <div class="pop-chips" id="popChips"></div>
+  <div class="pop-custom">
+    <input type="text" id="popInput" placeholder="或是直接輸入你自己的詞…">
+    <button type="button" onclick="applyCustom()">套用</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+const SLOT_META = {
+  role:   { label: "你想讓 AI 扮演誰", cls: "c-role" },
+  target: { label: "這段內容要給誰看", cls: "c-target" },
+  tone:   { label: "用什麼語氣說話",   cls: "c-tone" },
+  output: { label: "最後想要什麼樣子", cls: "c-output" },
+  focus:  { label: "最想強調哪個重點", cls: "c-focus" },
+  avoid:  { label: "希望 AI 避開什麼", cls: "c-avoid" },
+};
+
+const SCENES = [
+  {
+    id: "work_mail",
+    label: "職場回信",
+    tag: "配方卡 01 · 職場回信",
+    lazy: "「幫我寫一封婉拒對方的信。」",
+    template: [
+      "請你當一位", { slot: "role" }, "，幫我寫給", { slot: "target" }, "。",
+      "用", { slot: "tone" }, "的語氣，產出一份", { slot: "output" }, "。",
+      "重點放在", { slot: "focus" }, "，並記得避開", { slot: "avoid" }, "。"
+    ],
+    defaults: {
+      role: "高情商職場溝通顧問",
+      target: "有點難搞的客戶",
+      tone: "禮貌但立場堅定",
+      output: "可以直接寄出的短 Email",
+      focus: "把後續配合規則講清楚",
+      avoid: "過度道歉或語氣太卑微",
+    },
+    options: {
+      role: ["高情商職場溝通顧問", "體貼但不軟弱的主管", "經驗豐富的專案經理", "講話直接俐落的同事"],
+      target: ["有點難搞的客戶", "跨部門忙碌的同事", "正在催進度的主管", "合作過的廠商"],
+      tone: ["禮貌但立場堅定", "輕鬆真誠像朋友", "專業俐落不拖戲", "溫暖有同理心"],
+      output: ["可以直接寄出的短 Email", "三句話就能傳的 LINE 訊息", "含主旨與 2 個備選說法", "先講結論的回覆草稿"],
+      focus: ["把後續配合規則講清楚", "保住關係但婉拒不合理要求", "確認清楚截止日期與責任", "表達感謝並提出替代方案"],
+      avoid: ["過度道歉或語氣太卑微", "官腔客套與翻譯腔", "寫得太長沒重點", "像機器人罐頭信"],
+    },
+  },
+  {
+    id: "social",
+    label: "社群發文",
+    tag: "配方卡 02 · 社群發文",
+    lazy: "「幫我寫一篇介紹產品的 Threads。」",
+    template: [
+      "請你當一位", { slot: "role" }, "，針對", { slot: "target" }, "，",
+      "用", { slot: "tone" }, "的語氣，寫一份", { slot: "output" }, "。",
+      "一定要帶到", { slot: "focus" }, "，千萬別寫成", { slot: "avoid" }, "。"
+    ],
+    defaults: {
+      role: "擅長寫爆款短文的創作者",
+      target: "剛下班很累的上班族",
+      tone: "像跟朋友吐槽聊天",
+      output: "讓人想留言互動的 Threads 短文",
+      focus: "一個大家天天遇到的痛點",
+      avoid: "油膩的業務推銷口吻",
+    },
+    options: {
+      role: ["擅長寫爆款短文的創作者", "講人話的科技觀察者", "真實感滿滿的副業玩家", "犀利但善良的編輯"],
+      target: ["剛下班很累的上班族", "剛接觸 AI 的新手", "想存錢的年輕人", "愛研究效率工具的人"],
+      tone: ["像跟朋友吐槽聊天", "冷靜克制但很扎心", "真誠分享親身踩雷", "輕鬆帶點幽默自嘲"],
+      output: ["讓人想留言互動的 Threads 短文", "3 個讓人忍不住點開的開頭句", "適合存起來的 5 點懶人包", "IG 限動 3 格連續文案"],
+      focus: ["一個大家天天遇到的痛點", "前後反差的真實數字", "不用花錢就能馬上記住的技巧", "結尾留一個好回答的問題"],
+      avoid: ["油膩的業務推銷口吻", "滿篇驚嘆號與假熱情", "「驚爆！必看！」標題黨", "太長像說明書"],
+    },
+  },
+  {
+    id: "summary",
+    label: "整理重點",
+    tag: "配方卡 03 · 整理重點",
+    lazy: "「幫我總結這篇文章。」",
+    template: [
+      "請你當一位", { slot: "role" }, "，替", { slot: "target" }, "整理以下內容。",
+      "請用", { slot: "tone" }, "的表達方式，做成", { slot: "output" }, "。",
+      "優先挑出", { slot: "focus" }, "，不要", { slot: "avoid" }, "。"
+    ],
+    defaults: {
+      role: "擅長抓重點的資深秘書",
+      target: "只有 3 分鐘能看的老闆",
+      tone: "先講結論、極度白話",
+      output: "一張含負責人與日期的行動表格",
+      focus: "今天就要決定的關鍵事項",
+      avoid: "把原文照抄一遍",
+    },
+    options: {
+      role: ["擅長抓重點的資深秘書", "很會教新手的老師", "冷靜客觀的研究員", "邏輯超強的顧問"],
+      target: ["只有 3 分鐘能看的老闆", "沒參與會議的同事", "完全不懂專業術語的新手", "一個月後的我自己"],
+      tone: ["先講結論、極度白話", "有條理但不生硬", "像口頭快速回報", "專業精簡"],
+      output: ["一張含負責人與日期的行動表格", "5 點以內的條列重點", "3 句話電梯摘要 + 待辦清單", "心智圖階層大綱"],
+      focus: ["今天就要決定的關鍵事項", "數字、日期與風險提醒", "我真正能馬上執行的步驟", "大家有共識與沒共識的地方"],
+      avoid: ["把原文照抄一遍", "自己腦補原文沒說的數字", "堆疊一堆難懂的專有名詞", "漏掉重要例外條件"],
+    },
+  },
+  {
+    id: "thinking",
+    label: "拆解難題",
+    tag: "配方卡 04 · 拆解難題",
+    lazy: "「給我一些賺錢或解決問題的建議。」",
+    template: [
+      "請你當一位", { slot: "role" }, "，陪", { slot: "target" }, "想清楚這件事。",
+      "用", { slot: "tone" }, "的方式，給我", { slot: "output" }, "。",
+      "請特別幫我檢查", { slot: "focus" }, "，不要只給", { slot: "avoid" }, "。"
+    ],
+    defaults: {
+      role: "不講客套話的策略搭檔",
+      target: "時間很少的上班族",
+      tone: "直白務實、講重點",
+      output: "今晚 20 分鐘就能試的第一步",
+      focus: "最容易白忙一場的盲點",
+      avoid: "空泛的雞湯與大理論",
+    },
+    options: {
+      role: ["不講客套話的策略搭檔", "幫我踩煞車的魔鬼代言人", "擅長把事變簡單的教練", "看過很多失敗案例的創業家"],
+      target: ["時間很少的上班族", "容易想太多卡住的人", "想從 0 到 1 驗證點子的人", "預算接近零的獨立工作者"],
+      tone: ["直白務實、講重點", "溫和陪跑但不敷衍", "像面對面喝咖啡討論", "尖銳誠實幫我省時間"],
+      output: ["今晚 20 分鐘就能試的第一步", "3 個成本最低的測試方法", "一份正反優缺點對照", "幫我砍掉不該做的 3 件事"],
+      focus: ["最容易白忙一場的盲點", "哪一塊其實根本不用自己做", "怎麼用最低成本知道別人要不要", "投入產出比最高的切入點"],
+      avoid: ["空泛的雞湯與大理論", "一開口就要花大錢的建議", "叫我從零寫一堆計劃書", "過度樂觀不提風險"],
+    },
+  },
+];
+
+let activeSceneId = SCENES[0].id;
+let state = {};
+let activeSlot = null;
+
+function getScene() {
+  return SCENES.find(s => s.id === activeSceneId) || SCENES[0];
+}
+
+function ensureState(scene) {
+  if (!state[scene.id]) state[scene.id] = { ...scene.defaults };
+  return state[scene.id];
+}
+
+function renderScenes() {
+  const bar = document.getElementById("sceneBar");
+  bar.innerHTML = SCENES.map(s =>
+    `<button type="button" class="scene-btn ${s.id === activeSceneId ? "active" : ""}" onclick="pickScene('${s.id}')">${s.label}</button>`
+  ).join("");
+}
+
+function pickScene(id) {
+  activeSceneId = id;
+  closePop();
+  renderAll();
+}
+
+function buildPlainPrompt(scene, vals) {
+  return scene.template.map(part => {
+    if (typeof part === "string") return part;
+    return vals[part.slot] || "";
+  }).join("");
+}
+
+function renderSentence() {
+  const scene = getScene();
+  const vals = ensureState(scene);
+  document.getElementById("cardTag").textContent = scene.tag;
+
+  const mount = document.getElementById("sentenceMount");
+  mount.innerHTML = scene.template.map(part => {
+    if (typeof part === "string") return `<span>${part}</span>`;
+    const meta = SLOT_META[part.slot];
+    const isOpen = activeSlot === part.slot;
+    const esc = String(vals[part.slot] || "").replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    return `<button type="button" class="chip ${meta.cls} ${isOpen ? "open" : ""}" data-slot="${part.slot}" onclick="openPop('${part.slot}', this)">${esc}</button>`;
+  }).join("");
+
+  document.getElementById("cmpBad").textContent = scene.lazy;
+  document.getElementById("cmpGood").textContent = buildPlainPrompt(scene, vals);
+}
+
+function renderAll() {
+  renderScenes();
+  renderSentence();
+}
+
+function openPop(slot, el) {
+  activeSlot = slot;
+  const scene = getScene();
+  const vals = ensureState(scene);
+  const meta = SLOT_META[slot];
+  const opts = scene.options[slot] || [];
+
+  document.getElementById("popTitle").textContent = meta.label;
+  document.getElementById("popChips").innerHTML = opts.map(opt => {
+    const sel = vals[slot] === opt ? "selected" : "";
+    const esc = opt.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+    return `<button type="button" class="pop-opt ${sel}" onclick="chooseOpt('${slot}', this.dataset.val)" data-val="${esc}">${esc}</button>`;
+  }).join("");
+  document.getElementById("popInput").value = "";
+
+  const pop = document.getElementById("popover");
+  const backdrop = document.getElementById("backdrop");
+  pop.classList.add("show");
+  backdrop.classList.add("show");
+  renderSentence();
+
+  // Position cleanly near the tapped chip inside viewport
+  const rect = el.getBoundingClientRect();
+  const pw = Math.min(340, window.innerWidth - 28);
+  const ph = pop.offsetHeight || 220;
+  let left = rect.left + rect.width / 2 - pw / 2;
+  left = Math.max(14, Math.min(window.innerWidth - pw - 14, left));
+  let top = rect.bottom + 10;
+  if (top + ph > window.innerHeight - 16) {
+    top = Math.max(14, rect.top - ph - 10);
+  }
+  pop.style.left = left + "px";
+  pop.style.top = top + "px";
+}
+
+function closePop() {
+  activeSlot = null;
+  document.getElementById("popover").classList.remove("show");
+  document.getElementById("backdrop").classList.remove("show");
+  renderSentence();
+}
+
+function chooseOpt(slot, val) {
+  const scene = getScene();
+  ensureState(scene)[slot] = val;
+  closePop();
+}
+
+function applyCustom() {
+  const val = document.getElementById("popInput").value.trim();
+  if (!val || !activeSlot) { closePop(); return; }
+  const scene = getScene();
+  ensureState(scene)[activeSlot] = val;
+  closePop();
+}
+
+document.getElementById("popInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") applyCustom();
+  if (e.key === "Escape") closePop();
+});
+
+function shuffleCard() {
+  const scene = getScene();
+  const vals = ensureState(scene);
+  Object.keys(scene.options).forEach(k => {
+    const arr = scene.options[k];
+    if (arr.length > 1) {
+      const others = arr.filter(x => x !== vals[k]);
+      vals[k] = others[Math.floor(Math.random() * others.length)];
+    }
+  });
+  renderSentence();
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toastMsg");
+  el.textContent = msg;
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => { el.textContent = ""; }, 2400);
+}
+
+async function copyPrompt() {
+  const scene = getScene();
+  const vals = ensureState(scene);
+  const text = buildPlainPrompt(scene, vals);
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+  }
+  sendPulse("copy");
+  showToast("已複製這張配方！直接貼給 ChatGPT / Gemini 即可。");
+}
+
+function toggleCompare() {
+  const box = document.getElementById("compareBox");
+  const btn = document.getElementById("toggleCmpBtn");
+  const hidden = box.classList.toggle("hidden");
+  btn.textContent = hidden ? "看看為什麼這樣問更好" : "收起對比";
+}
+
+// Anonymous aggregate usage counter via Cloudflare D1 (zero prompt text sent)
+const PULSE_BASE = "https://edgeform.cheerhuan.workers.dev";
+function paintStats(data) {
+  if (!data || !data.ok) return;
+  const pill = document.getElementById("liveStatsPill");
+  if (!pill) return;
+  pill.textContent = `已組出 ${data.total_conversions || 0} 次・${data.visits || 0} 人次造訪`;
+  pill.classList.remove("hidden");
+}
+function sendPulse(event) {
+  fetch(`${PULSE_BASE}/api/pulse/promptcard`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ event }),
+  }).then(r => r.json()).then(paintStats).catch(() => {});
+}
+function initStats() {
+  try {
+    if (!sessionStorage.getItem("pc_visited")) {
+      sessionStorage.setItem("pc_visited", "1");
+      sendPulse("visit");
+      return;
+    }
+  } catch {}
+  fetch(`${PULSE_BASE}/api/stats/promptcard`).then(r => r.json()).then(paintStats).catch(() => {});
+}
+
+renderAll();
+initStats();
+</script>
+</body>
+</html>
