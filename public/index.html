@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#F7F6F2">
+<meta name="description" content="讓不會寫 Prompt 的人，也能像專業玩家一樣與 AI 溝通。8 大主流用途 × 64 張互動式 Prompt 配方卡，零 Token、免登入、一鍵複製給 ChatGPT 與 Gemini。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PromptCard 64 — 互動式 Prompt 配方卡">
+<meta property="og:description" content="別再苦惱怎麼問 AI。64 張互動配方卡，用點擊與組合打造你的高品質 Prompt。">
+<title>PromptCard 64 — 別再苦惱怎麼問 AI</title>
+<style>
+  :root {
+    --bg: #F7F6F2;
+    --bg-alt: #EFECE5;
+    --surface: #FFFFFF;
+    --ink: #17191D;
+    --ink-soft: #3B4049;
+    --muted: #6C727F;
+    --line: rgba(23, 25, 29, 0.08);
+    --line-strong: rgba(23, 25, 29, 0.14);
+    --blue: #536DFE;
+    --blue-dark: #3F56E0;
+    --blue-soft: rgba(83, 109, 254, 0.10);
+    --coral: #FF795C;
+    --coral-soft: rgba(255, 121, 92, 0.12);
+    --dark: #20232B;
+    --dark-2: #2A2E38;
+    --dark-line: rgba(255, 255, 255, 0.10);
+    --shadow-sm: 0 1px 2px rgba(23, 25, 29, 0.04);
+    --shadow-md: 0 8px 24px rgba(23, 25, 29, 0.06);
+    --shadow-lg: 0 18px 46px rgba(23, 25, 29, 0.09);
+    --r-sm: 10px;
+    --r-md: 16px;
+    --r-lg: 22px;
+    --ok: #12915F;
+
+    /* Curated soft slot chip colors */
+    --c-role-bg: #EFEBFF;   --c-role-fg: #4534B2;   --c-role-bd: rgba(69, 52, 178, 0.18);   --c-role-dot: #6D5CE7;
+    --c-target-bg: #E6F8F0; --c-target-fg: #0D6847; --c-target-bd: rgba(13, 104, 71, 0.18);  --c-target-dot: #10B981;
+    --c-tone-bg: #FFF0EB;   --c-tone-fg: #B84228;   --c-tone-bd: rgba(184, 66, 40, 0.18);  --c-tone-dot: #FF795C;
+    --c-output-bg: #EAF1FF; --c-output-fg: #2648B8; --c-output-bd: rgba(38, 72, 184, 0.18);  --c-output-dot: #536DFE;
+    --c-focus-bg: #FFF7DC;  --c-focus-fg: #875800;  --c-focus-bd: rgba(135, 88, 0, 0.18);   --c-focus-dot: #EAB308;
+    --c-avoid-bg: #FDECEF;  --c-avoid-fg: #A32242;  --c-avoid-bd: rgba(163, 34, 66, 0.16);  --c-avoid-dot: #F43F5E;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang TC", "Noto Sans TC", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  a { color: inherit; }
+  button { font-family: inherit; }
+
+  .container { max-width: 1180px; margin: 0 auto; padding: 0 22px; }
+  @media (max-width: 640px) { .container { padding: 0 16px; } }
+
+  /* Sticky Editorial Header */
+  .site-header {
+    position: sticky; top: 0; z-index: 60;
+    background: rgba(247, 246, 242, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .header-inner {
+    height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: var(--ink); color: #fff;
+    display: grid; place-items: center; position: relative;
+    font-weight: 800; font-size: 13px; letter-spacing: -0.04em;
+  }
+  .brand-mark::after {
+    content: ""; position: absolute; right: 5px; bottom: 5px;
+    width: 5px; height: 5px; border-radius: 50%; background: var(--coral);
+  }
+  .brand-title { font-weight: 750; font-size: 16px; letter-spacing: -0.025em; }
+  .brand-ver {
+    font-size: 11px; font-weight: 700; color: var(--blue);
+    background: var(--blue-soft); padding: 2px 7px; border-radius: 999px;
+  }
+  .nav-right { display: flex; align-items: center; gap: 8px; }
+  .stat-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 600; color: var(--ink-soft);
+    background: var(--surface); border: 1px solid var(--line);
+    padding: 6px 11px; border-radius: 999px; font-variant-numeric: tabular-nums;
+  }
+  .stat-badge.hidden { display: none; }
+  .stat-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+  .nav-btn {
+    border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+    padding: 7px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 650;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    transition: all .15s ease;
+  }
+  .nav-btn:hover { border-color: var(--ink); background: #fff; }
+  .nav-count {
+    background: var(--ink); color: #fff; font-size: 10.5px; font-weight: 700;
+    min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+    display: inline-grid; place-items: center;
+  }
+  @media (max-width: 640px) {
+    .stat-badge { display: none; }
+    .brand-ver { display: none; }
+  }
+
+  /* Hero Section */
+  .hero { padding: 48px 0 42px; }
+  .hero-grid {
+    display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 38px; align-items: center;
+  }
+  @media (max-width: 940px) {
+    .hero { padding: 30px 0 28px; }
+    .hero-grid { grid-template-columns: 1fr; gap: 26px; }
+  }
+  .eyebrow {
+    font-size: 11.5px; font-weight: 750; letter-spacing: 0.14em; color: var(--blue);
+    margin-bottom: 14px; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .eyebrow::before { content: ""; width: 18px; height: 2px; background: var(--coral); border-radius: 2px; }
+  .hero h1 {
+    font-size: clamp(32px, 4.8vw, 52px); font-weight: 800;
+    letter-spacing: -0.04em; line-height: 1.12; margin-bottom: 16px;
+  }
+  .hero h1 em { font-style: normal; color: var(--ink-soft); font-weight: 600; display: block; font-size: clamp(20px, 2.7vw, 28px); margin-top: 10px; letter-spacing: -0.025em; line-height: 1.32; }
+  .hero-sub { font-size: 16px; color: var(--muted); max-width: 520px; line-height: 1.65; margin-bottom: 22px; }
+  .hero-specs {
+    display: flex; flex-wrap: wrap; gap: 10px 18px; margin-bottom: 28px;
+    font-size: 11.5px; font-weight: 750; letter-spacing: 0.08em; color: var(--ink-soft);
+  }
+  .hero-specs span { display: inline-flex; align-items: center; gap: 6px; }
+  .hero-specs i { width: 5px; height: 5px; border-radius: 50%; background: var(--coral); display: inline-block; }
+  .hero-ctas { display: flex; flex-wrap: wrap; gap: 10px; }
+
+  .btn {
+    border: 1px solid transparent; border-radius: 12px; padding: 12px 20px;
+    font-size: 14px; font-weight: 650; letter-spacing: -0.01em;
+    cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    transition: transform .14s ease, background .15s ease, border-color .15s ease, box-shadow .15s ease;
+    min-height: 44px;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-blue {
+    background: var(--blue); color: #fff;
+    box-shadow: 0 6px 18px rgba(83, 109, 254, 0.28);
+  }
+  .btn-blue:hover { background: var(--blue-dark); transform: translateY(-1px); }
+  .btn-ink { background: var(--ink); color: #fff; }
+  .btn-ink:hover { background: #2c3038; transform: translateY(-1px); }
+  .btn-outline { background: var(--surface); color: var(--ink); border-color: var(--line-strong); }
+  .btn-outline:hover { border-color: var(--ink); }
+  .btn-dark-ghost {
+    background: rgba(255, 255, 255, 0.08); color: #F5F6F8;
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+  .btn-dark-ghost:hover { background: rgba(255, 255, 255, 0.14); }
+  .btn-sm { padding: 8px 13px; font-size: 12.5px; min-height: 36px; border-radius: 10px; }
+
+  /* Hero Interactive Preview Card (Chips as Hero Visual) */
+  .hero-visual {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--r-lg); padding: 24px;
+    box-shadow: var(--shadow-lg);
+    position: relative;
+  }
+  .hv-top {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid var(--line);
+    font-size: 12px; font-weight: 650; color: var(--muted);
+  }
+  .hv-badge {
+    font-size: 11px; font-weight: 700; color: var(--coral);
+    background: var(--coral-soft); padding: 3px 9px; border-radius: 999px;
+  }
+  .hv-sentence {
+    font-size: 17px; line-height: 2.0; color: var(--ink-soft); font-weight: 500;
+  }
+  .hv-chips {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+  .hv-mini { font-size: 11px; font-weight: 650; color: var(--muted); display: inline-flex; align-items: center; gap: 5px; }
+  .hv-mini i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+
+  /* Section Headings */
+  .section { padding: 38px 0; border-top: 1px solid var(--line); }
+  .sec-head {
+    display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px;
+    margin-bottom: 20px;
+  }
+  .sec-eyebrow { font-size: 11px; font-weight: 750; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 4px; }
+  .sec-head h2 { font-size: clamp(21px, 3vw, 27px); font-weight: 780; letter-spacing: -0.03em; }
+  .sec-meta { font-size: 13px; color: var(--muted); font-weight: 550; }
+
+  /* 8-Category Grid */
+  .cat-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  }
+  @media (max-width: 900px) { .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .cat-card {
+    text-align: left; background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--r-md); padding: 16px; cursor: pointer;
+    transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .cat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--line-strong); }
+  .cat-card.active {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 1px var(--blue), var(--shadow-md);
+  }
+  .cat-top { display: flex; justify-content: space-between; align-items: center; }
+  .cat-icon {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: var(--bg); color: var(--ink);
+    display: grid; place-items: center; transition: all .15s ease;
+  }
+  .cat-card.active .cat-icon { background: var(--blue); color: #fff; }
+  .cat-icon svg { width: 17px; height: 17px; }
+  .cat-num { font-size: 11px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .cat-title { font-size: 15px; font-weight: 720; color: var(--ink); letter-spacing: -0.015em; }
+  .cat-desc { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+
+  /* 8-Card Shelf */
+  .shelf-wrap { margin-top: 22px; }
+  .shelf-bar {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px;
+    font-size: 12.5px; color: var(--muted); font-weight: 600;
+  }
+  .card-shelf {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+  }
+  @media (max-width: 820px) {
+    .card-shelf {
+      display: flex; overflow-x: auto; gap: 10px; padding-bottom: 8px;
+      scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+    }
+    .recipe-tile { flex: 0 0 212px; scroll-snap-align: start; }
+  }
+  .recipe-tile {
+    text-align: left; background: rgba(255, 255, 255, 0.72); border: 1px solid var(--line);
+    border-radius: 14px; padding: 13px 14px; cursor: pointer;
+    transition: all .16s ease; position: relative;
+  }
+  .recipe-tile:hover { background: var(--surface); transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+  .recipe-tile.active {
+    background: var(--surface); border-color: var(--ink);
+    box-shadow: 0 6px 18px rgba(23, 25, 29, 0.08);
+  }
+  .tile-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+  .tile-idx { font-size: 10.5px; font-weight: 750; color: var(--muted); letter-spacing: 0.06em; }
+  .tile-fav { font-size: 12px; color: var(--coral); }
+  .tile-title { font-size: 13.5px; font-weight: 700; color: var(--ink); margin-bottom: 3px; line-height: 1.3; }
+  .tile-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+  /* Interactive Prompt Builder (Core Soul) */
+  .builder-grid {
+    display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 20px; align-items: start;
+  }
+  @media (max-width: 960px) { .builder-grid { grid-template-columns: 1fr; } }
+
+  .builder-card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--r-lg); padding: 26px; box-shadow: var(--shadow-md);
+    transition: opacity .2s ease;
+  }
+  @media (max-width: 640px) { .builder-card { padding: 20px 18px; } }
+  .builder-card.shuffling { animation: cardSwap .28s ease; }
+  @keyframes cardSwap {
+    0% { opacity: 0.45; transform: translateY(6px) scale(0.992); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .bc-head {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;
+    padding-bottom: 16px; margin-bottom: 20px; border-bottom: 1px solid var(--line);
+  }
+  .bc-cat {
+    font-size: 11px; font-weight: 750; letter-spacing: 0.06em; color: var(--blue);
+    background: var(--blue-soft); padding: 3px 9px; border-radius: 999px; display: inline-block; margin-bottom: 6px;
+  }
+  .bc-title { font-size: 20px; font-weight: 780; letter-spacing: -0.025em; }
+  .bc-actions-top { display: flex; gap: 6px; align-items: center; }
+
+  /* Living Sentence & Tactile Chips */
+  .sentence {
+    font-size: clamp(18px, 2.2vw, 22px);
+    font-weight: 500;
+    line-height: 2.02;
+    letter-spacing: -0.015em;
+    color: var(--ink-soft);
+    margin-bottom: 22px;
+  }
+  .chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 0.90em; font-weight: 680;
+    padding: 3px 11px; margin: 1px 3px;
+    border-radius: 10px; border: 1px solid transparent;
+    cursor: pointer; vertical-align: baseline; line-height: 1.44;
+    transition: transform .14s ease, box-shadow .14s ease, filter .14s ease;
+  }
+  .chip:hover { transform: translateY(-1px); filter: brightness(0.97); }
+  .chip:active { transform: scale(0.98); }
+  .chip.open { box-shadow: 0 0 0 3px rgba(83, 109, 254, 0.22); }
+  .chip::after {
+    content: ""; width: 0; height: 0; margin-left: 2px;
+    border-left: 3px solid transparent; border-right: 3px solid transparent;
+    border-top: 3.5px solid currentColor; opacity: 0.45;
+  }
+  .c-role   { background: var(--c-role-bg);   color: var(--c-role-fg);   border-color: var(--c-role-bd); }
+  .c-target { background: var(--c-target-bg); color: var(--c-target-fg); border-color: var(--c-target-bd); }
+  .c-tone   { background: var(--c-tone-bg);   color: var(--c-tone-fg);   border-color: var(--c-tone-bd); }
+  .c-output { background: var(--c-output-bg); color: var(--c-output-fg); border-color: var(--c-output-bd); }
+  .c-focus  { background: var(--c-focus-bg);  color: var(--c-focus-fg);  border-color: var(--c-focus-bd); }
+  .c-avoid  { background: var(--c-avoid-bg);  color: var(--c-avoid-fg);  border-color: var(--c-avoid-bd); }
+
+  /* 6-Slot Modular Control Dock */
+  .slot-dock {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+    padding-top: 18px; border-top: 1px solid var(--line);
+  }
+  @media (max-width: 600px) { .slot-dock { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .slot-tile {
+    text-align: left; border: 1px solid var(--line); background: var(--bg);
+    border-radius: 12px; padding: 10px 11px; cursor: pointer;
+    transition: all .14s ease;
+  }
+  .slot-tile:hover { background: #fff; border-color: var(--line-strong); transform: translateY(-1px); }
+  .slot-tile.active { border-color: var(--blue); background: #fff; box-shadow: 0 0 0 1px var(--blue); }
+  .slot-lbl {
+    font-size: 10.5px; font-weight: 700; color: var(--muted);
+    display: flex; align-items: center; gap: 5px; margin-bottom: 3px;
+  }
+  .slot-lbl i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+  .slot-val { font-size: 12.5px; font-weight: 650; color: var(--ink); line-height: 1.35; word-break: break-word; }
+
+  /* Builder Utility Row */
+  .bc-tools {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px;
+  }
+
+  /* Dark Editorial Live Preview Panel (#20232B) */
+  .preview-panel {
+    background: var(--dark); color: #F5F6F8;
+    border-radius: var(--r-lg); padding: 24px;
+    box-shadow: var(--shadow-lg);
+    position: sticky; top: 82px;
+  }
+  @media (max-width: 960px) { .preview-panel { position: static; } }
+  .pp-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid var(--dark-line);
+  }
+  .pp-label { font-size: 11.5px; font-weight: 750; letter-spacing: 0.1em; color: #9BA3B4; }
+  .pp-live {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 700; color: #7EE2B8;
+  }
+  .pp-live i { width: 6px; height: 6px; border-radius: 50%; background: #34D399; display: inline-block; }
+  .pp-text {
+    font-size: 15.5px; line-height: 1.85; color: #E8ECF2;
+    background: var(--dark-2); border: 1px solid var(--dark-line);
+    border-radius: 14px; padding: 18px; min-height: 156px;
+    margin-bottom: 16px; user-select: text;
+    transition: opacity .16s ease;
+  }
+  .pp-text.fade { animation: textFade .22s ease; }
+  @keyframes textFade { from { opacity: 0.4; } to { opacity: 1; } }
+  .pp-mark {
+    border-radius: 5px; padding: 1px 5px; font-weight: 600;
+    background: rgba(255, 255, 255, 0.10); color: #FFFFFF;
+  }
+  .pp-mark.m-role   { background: rgba(109, 92, 231, 0.28); }
+  .pp-mark.m-target { background: rgba(16, 185, 129, 0.26); }
+  .pp-mark.m-tone   { background: rgba(255, 121, 92, 0.28); }
+  .pp-mark.m-output { background: rgba(83, 109, 254, 0.30); }
+  .pp-mark.m-focus  { background: rgba(234, 179, 8, 0.26); }
+  .pp-mark.m-avoid  { background: rgba(244, 63, 94, 0.28); }
+
+  .pp-cta-stack { display: grid; grid-template-columns: 1fr; gap: 9px; }
+  .pp-sub-ctas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .toast {
+    text-align: center; font-size: 12.5px; font-weight: 650; color: #7EE2B8;
+    min-height: 18px; margin-top: 10px;
+  }
+
+  /* Teaching Comparison Module */
+  .compare-wrap {
+    margin-top: 22px; background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--r-lg); padding: 24px; box-shadow: var(--shadow-sm);
+  }
+  .compare-wrap.hidden { display: none; }
+  .cmp-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 8px; flex-wrap: wrap; }
+  .cmp-head h3 { font-size: 16px; font-weight: 750; }
+  .cmp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 720px) { .cmp-grid { grid-template-columns: 1fr; } }
+  .cmp-box { border-radius: 14px; padding: 18px; }
+  .cmp-bad { background: var(--bg); border: 1px solid var(--line); color: var(--muted); }
+  .cmp-good { background: var(--surface); border: 1.5px solid var(--blue); color: var(--ink); }
+  .cmp-tag { font-size: 11px; font-weight: 750; letter-spacing: 0.08em; margin-bottom: 8px; display: block; }
+  .cmp-bad .cmp-tag { color: var(--muted); }
+  .cmp-good .cmp-tag { color: var(--blue); }
+  .cmp-body { font-size: 14.5px; line-height: 1.7; }
+  .cmp-why { font-size: 12.5px; color: var(--muted); margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line-strong); }
+
+  /* Floating Popover / Mobile Bottom Sheet */
+  .backdrop { position: fixed; inset: 0; background: rgba(23, 25, 29, 0.24); z-index: 90; display: none; }
+  .backdrop.show { display: block; }
+  .popover {
+    position: fixed; z-index: 100; width: min(370px, calc(100vw - 24px));
+    background: var(--surface); border: 1px solid var(--line-strong);
+    border-radius: 18px; padding: 16px;
+    box-shadow: 0 22px 54px rgba(23, 25, 29, 0.18);
+    display: none; animation: popIn .15s ease;
+  }
+  .popover.show { display: block; }
+  @keyframes popIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  @media (max-width: 640px) {
+    .popover {
+      left: 12px !important; right: 12px !important; top: auto !important;
+      bottom: max(12px, env(safe-area-inset-bottom)) !important; width: auto;
+    }
+  }
+  .pop-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .pop-title { font-size: 12.5px; font-weight: 750; color: var(--ink); }
+  .pop-close {
+    border: none; background: var(--bg); color: var(--muted); width: 26px; height: 26px;
+    border-radius: 50%; cursor: pointer; font-size: 15px; display: grid; place-items: center;
+  }
+  .pop-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+  .pop-opt {
+    border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink);
+    padding: 8px 12px; border-radius: 10px; font-size: 13.5px; font-weight: 580; cursor: pointer;
+    transition: all .12s ease;
+  }
+  .pop-opt:hover { border-color: var(--ink); }
+  .pop-opt.selected { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .pop-custom { display: flex; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .pop-custom input {
+    flex: 1; min-width: 0; border: 1px solid var(--line-strong); border-radius: 10px;
+    padding: 10px 12px; font-size: 15px; color: var(--ink); outline: none; background: var(--bg);
+  }
+  .pop-custom input:focus { border-color: var(--blue); background: #fff; }
+  .pop-custom button {
+    border: none; background: var(--ink); color: #fff; border-radius: 10px;
+    padding: 0 16px; font-size: 13.5px; font-weight: 650; cursor: pointer; white-space: nowrap;
+  }
+
+  /* Favorites & Recent Drawer */
+  .drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; z-index: 110;
+    width: min(380px, 100vw); background: var(--surface);
+    border-left: 1px solid var(--line); box-shadow: -12px 0 40px rgba(23, 25, 29, 0.14);
+    transform: translateX(102%); transition: transform .22s ease;
+    display: flex; flex-direction: column;
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 18px 20px; border-bottom: 1px solid var(--line);
+  }
+  .drawer-head h3 { font-size: 16px; font-weight: 750; }
+  .drawer-body { padding: 18px 20px; overflow-y: auto; flex: 1; }
+  .dr-sec { margin-bottom: 22px; }
+  .dr-sec h4 { font-size: 11.5px; font-weight: 750; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 10px; }
+  .dr-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 11px 12px; border: 1px solid var(--line); border-radius: 12px;
+    background: var(--bg); margin-bottom: 8px; cursor: pointer;
+  }
+  .dr-item:hover { border-color: var(--ink); background: #fff; }
+  .dr-item b { font-size: 13.5px; display: block; }
+  .dr-item small { font-size: 11.5px; color: var(--muted); }
+  .dr-del {
+    border: none; background: transparent; color: var(--muted); cursor: pointer;
+    font-size: 13px; padding: 4px 6px; border-radius: 6px;
+  }
+  .dr-del:hover { color: #DC2626; background: #FEE2E2; }
+  .dr-empty { font-size: 13px; color: var(--muted); padding: 10px 0; }
+
+  /* Footer */
+  .site-footer {
+    border-top: 1px solid var(--line); padding: 28px 0 40px; margin-top: 30px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    font-size: 13px; color: var(--muted);
+  }
+  .site-footer a { color: var(--ink); font-weight: 600; text-decoration: none; border-bottom: 1px solid var(--line-strong); }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="#top">
+      <div class="brand-mark">PC</div>
+      <span class="brand-title">PromptCard 64</span>
+      <span class="brand-ver">Zero Token</span>
+    </a>
+    <div class="nav-right">
+      <span class="stat-badge hidden" id="liveStatsPill"><span class="stat-dot"></span><span id="liveStatsText"></span></span>
+      <button type="button" class="nav-btn" onclick="openDrawer()">
+        <span>收藏・紀錄</span>
+        <span class="nav-count" id="favCountBadge">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="eyebrow">PROMPT ENGINEERING, MADE SIMPLE.</div>
+        <h1>
+          別再苦惱怎麼問 AI。
+          <em>讓每一句指令，都更接近你真正想要的答案。</em>
+        </h1>
+        <p class="hero-sub">64 張互動配方卡，讓你用點擊與組合，快速打造自己的高品質 Prompt。不用背咒語、不花 API 費用、手機電腦都能秒開。</p>
+        <div class="hero-specs">
+          <span><i></i>ZERO TOKEN</span>
+          <span><i></i>64 PROMPT CARDS</span>
+          <span><i></i>INSTANT COPY</span>
+        </div>
+        <div class="hero-ctas">
+          <a class="btn btn-blue" href="#builder">開始組裝我的 Prompt</a>
+          <a class="btn btn-outline" href="#categories">探索 64 張配方卡</a>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-label="互動配方卡預覽">
+        <div class="hv-top">
+          <span>即時配方預覽 · 可點擊色卡替換</span>
+          <span class="hv-badge">互動式句型</span>
+        </div>
+        <div class="hv-sentence" id="heroPreview"></div>
+        <div class="hv-chips">
+          <span class="hv-mini"><i style="background:var(--c-role-dot)"></i>主體/角色</span>
+          <span class="hv-mini"><i style="background:var(--c-target-dot)"></i>場景/對象</span>
+          <span class="hv-mini"><i style="background:var(--c-tone-dot)"></i>風格/語氣</span>
+          <span class="hv-mini"><i style="background:var(--c-output-dot)"></i>構圖/輸出</span>
+          <span class="hv-mini"><i style="background:var(--c-focus-dot)"></i>重點</span>
+          <span class="hv-mini"><i style="background:var(--c-avoid-dot)"></i>避雷</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8-Category Grid & 8-Card Shelf -->
+  <section class="section" id="categories">
+    <div class="container">
+      <div class="sec-head">
+        <div>
+          <div class="sec-eyebrow">EXPLORE 8 CATEGORIES</div>
+          <h2>先挑你現在的使用情境</h2>
+        </div>
+        <div class="sec-meta">8 大主流分類 · 共 64 張配方卡</div>
+      </div>
+      <div class="cat-grid" id="catGrid"></div>
+
+      <div class="shelf-wrap">
+        <div class="shelf-bar">
+          <span id="activeCatDesc"></span>
+          <span id="activeDeckMeta"></span>
+        </div>
+        <div class="card-shelf" id="cardShelf"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Prompt Builder -->
+  <section class="section" id="builder">
+    <div class="container">
+      <div class="sec-head">
+        <div>
+          <div class="sec-eyebrow">INTERACTIVE PROMPT BUILDER</div>
+          <h2>點擊色卡，自由組裝你的指令</h2>
+        </div>
+        <div class="sec-meta">所有替換與自訂內容即時更新於右側預覽</div>
+      </div>
+
+      <div class="builder-grid">
+        <!-- Left: Tactile Recipe Card + 6-Slot Dock -->
+        <div class="builder-card" id="builderCard">
+          <div class="bc-head">
+            <div>
+              <span class="bc-cat" id="cardCatBadge"></span>
+              <div class="bc-title" id="cardTitle"></div>
+            </div>
+            <div class="bc-actions-top">
+              <button type="button" class="btn btn-outline btn-sm" id="favBtn" onclick="toggleFavorite()">☆ 收藏配方</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="resetCurrentCard()">重置這張</button>
+            </div>
+          </div>
+
+          <div class="sentence" id="sentenceMount"></div>
+
+          <div class="slot-dock" id="slotDock"></div>
+
+          <div class="bc-tools">
+            <button type="button" class="btn btn-outline btn-sm" onclick="shuffleSlots()">換這張的詞</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="randomCard()">隨機抽一張（全 64 張）</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="openCustomPicker()">自訂文字</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="shareCardLink()">分享連結</button>
+          </div>
+        </div>
+
+        <!-- Right: Dark Editorial Live Preview -->
+        <aside class="preview-panel">
+          <div class="pp-head">
+            <span class="pp-label">LIVE PROMPT PREVIEW</span>
+            <span class="pp-live"><i></i>即時同步</span>
+          </div>
+          <div class="pp-text" id="livePreview"></div>
+          <div class="pp-cta-stack">
+            <button type="button" class="btn btn-blue" id="copyBtn" onclick="copyPrompt()">複製給 ChatGPT / Gemini</button>
+            <div class="pp-sub-ctas">
+              <button type="button" class="btn btn-dark-ghost btn-sm" onclick="randomCard()">🎲 隨機抽卡</button>
+              <button type="button" class="btn btn-dark-ghost btn-sm" id="toggleCmpBtn" onclick="toggleCompare()">看看為什麼這樣問更好</button>
+            </div>
+          </div>
+          <div class="toast" id="toastMsg"></div>
+        </aside>
+      </div>
+
+      <!-- Comparison Teaching Section -->
+      <div class="compare-wrap hidden" id="compareBox">
+        <div class="cmp-head">
+          <h3>新手問法 vs 配方卡問法</h3>
+          <button type="button" class="btn btn-outline btn-sm" onclick="toggleCompare()">收起對比</button>
+        </div>
+        <div class="cmp-grid">
+          <div class="cmp-box cmp-bad">
+            <span class="cmp-tag">一般新手問法</span>
+            <div class="cmp-body" id="cmpBad"></div>
+            <div class="cmp-why">少了對象、風格、重點與避雷條件，AI 只能用空泛的罐頭回答硬猜。</div>
+          </div>
+          <div class="cmp-box cmp-good">
+            <span class="cmp-tag">優化後問法（PromptCard 64）</span>
+            <div class="cmp-body" id="cmpGood"></div>
+            <div class="cmp-why">六大關鍵一次鎖定，大幅降低重問次數，第一次就更接近你要的結果。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="container">
+  <footer class="site-footer">
+    <span>PromptCard 64 · 零 Token、免登入、所有偏好僅儲存於你的瀏覽器。</span>
+    <span>寫完文章想一鍵排版成乾淨 Word？前往 <a href="https://cheerhuan.github.io/wordfixer/">WordFixer</a></span>
+  </footer>
+</div>
+
+<!-- Popover / Mobile Bottom Sheet -->
+<div class="backdrop" id="backdrop" onclick="closePop(); closeDrawer();"></div>
+<div class="popover" id="popover" role="dialog" aria-modal="true">
+  <div class="pop-head">
+    <span class="pop-title" id="popTitle"></span>
+    <button type="button" class="pop-close" aria-label="關閉" onclick="closePop()">×</button>
+  </div>
+  <div class="pop-chips" id="popChips"></div>
+  <div class="pop-custom">
+    <input type="text" id="popInput" placeholder="輸入你自己的詞…">
+    <button type="button" onclick="applyCustom()">套用</button>
+  </div>
+</div>
+
+<!-- Favorites & Recent Drawer -->
+<aside class="drawer" id="drawer" aria-label="收藏與最近使用">
+  <div class="drawer-head">
+    <h3>收藏與最近使用</h3>
+    <button type="button" class="pop-close" aria-label="關閉" onclick="closeDrawer()">×</button>
+  </div>
+  <div class="drawer-body">
+    <div class="dr-sec">
+      <h4>常用配方收藏</h4>
+      <div id="favList"></div>
+    </div>
+    <div class="dr-sec">
+      <h4>最近使用紀錄</h4>
+      <div id="recentList"></div>
+    </div>
+  </div>
+</aside>
+
+<script src="cards-data.js"></script>
+<script>
+"use strict";
+
+const STORE_KEY = "promptcard_store_v1";
+const PULSE_BASE = "https://edgeform.cheerhuan.workers.dev";
+const CATS = window.PROMPTCARD_CATEGORIES;
+const DECK = window.PROMPTCARD_DECK;
+const SLOTS = ["role", "target", "tone", "output", "focus", "avoid"];
+
+const CAT_ICONS = {
+  image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.5-3.5a2 2 0 0 0-2.8 0L6 20"/></svg>',
+  video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="m17 10 5-3v10l-5-3"/></svg>',
+  game: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4"/><circle cx="15.5" cy="11" r=".8" fill="currentColor"/><circle cx="17.5" cy="13" r=".8" fill="currentColor"/></svg>',
+  work: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+  organize: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>',
+  content: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+  think: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/></svg>',
+  life: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10Z"/></svg>',
+};
+
+const SLOT_META_BY_CAT = {
+  image: {
+    role:   { short: "畫面主體", label: "畫面主體要畫什麼" },
+    target: { short: "場景光線", label: "場景與光線氛圍" },
+    tone:   { short: "美術風格", label: "整體美術風格" },
+    output: { short: "構圖比例", label: "構圖與畫面比例" },
+    focus:  { short: "細節質感", label: "想強化的細節質感" },
+    avoid:  { short: "避免崩壞", label: "要避免的 AI 崩壞" },
+  },
+  video: {
+    role:   { short: "畫面動作", label: "畫面主體與動作" },
+    target: { short: "氛圍光線", label: "氛圍與光線" },
+    tone:   { short: "節奏氣質", label: "節奏與影片氣質" },
+    output: { short: "鏡頭運鏡", label: "鏡頭與運鏡方式" },
+    focus:  { short: "呈現細節", label: "重點呈現的細節" },
+    avoid:  { short: "避免晃動", label: "要避免的穿模晃動" },
+  },
+  game: {
+    role:   { short: "遊戲專家", label: "讓 AI 扮演什麼專家" },
+    target: { short: "遊玩對象", label: "這個遊戲給誰玩" },
+    tone:   { short: "美術風格", label: "遊戲美術風格" },
+    output: { short: "交付形式", label: "希望交付的形式" },
+    focus:  { short: "核心玩法", label: "核心玩法與爽感" },
+    avoid:  { short: "避免雷點", label: "要避免的雷點" },
+  },
+};
+
+const SLOT_META_DEFAULT = {
+  role:   { short: "角色", label: "你想讓 AI 扮演誰" },
+  target: { short: "對象", label: "這段內容要給誰看" },
+  tone:   { short: "語氣", label: "用什麼語氣說話" },
+  output: { short: "輸出", label: "最後想要什麼樣子" },
+  focus:  { short: "重點", label: "最想強調哪個重點" },
+  avoid:  { short: "避雷", label: "希望 AI 避開什麼" },
+};
+
+const SLOT_COLORS = {
+  role:   { cls: "c-role",   mcls: "m-role",   dot: "var(--c-role-dot)" },
+  target: { cls: "c-target", mcls: "m-target", dot: "var(--c-target-dot)" },
+  tone:   { cls: "c-tone",   mcls: "m-tone",   dot: "var(--c-tone-dot)" },
+  output: { cls: "c-output", mcls: "m-output", dot: "var(--c-output-dot)" },
+  focus:  { cls: "c-focus",  mcls: "m-focus",  dot: "var(--c-focus-dot)" },
+  avoid:  { cls: "c-avoid",  mcls: "m-avoid",  dot: "var(--c-avoid-dot)" },
+};
+
+function getSlotMeta(cat, slot) {
+  const m = (SLOT_META_BY_CAT[cat] && SLOT_META_BY_CAT[cat][slot]) || SLOT_META_DEFAULT[slot];
+  return { ...m, ...SLOT_COLORS[slot] };
+}
+
+function escHtml(s) {
+  return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+// Versioned localStorage state with safe fallback
+function loadStore() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.v === 1) return parsed;
+    }
+  } catch {}
+  return { v: 1, overrides: {}, favorites: [], recent: [] };
+}
+
+function saveStore() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(store));
+  } catch {}
+}
+
+let store = loadStore();
+let activeCat = CATS[0].id;
+let activeCardId = DECK.find(c => c.cat === activeCat).id;
+let activeSlot = null;
+
+function applySharedUrl() {
+  try {
+    const sp = new URLSearchParams(location.search);
+    const cid = sp.get("c");
+    if (!cid) return;
+    const found = DECK.find(d => d.id === cid);
+    if (!found) return;
+    activeCat = found.cat;
+    activeCardId = found.id;
+    const s = sp.get("s");
+    if (s) {
+      const json = decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/"))));
+      const ov = JSON.parse(json);
+      if (ov && typeof ov === "object") {
+        store.overrides[found.id] = { ...found.defaults, ...ov };
+      }
+    }
+  } catch {}
+}
+
+function getCard() {
+  return DECK.find(c => c.id === activeCardId) || DECK[0];
+}
+
+function getVals(card) {
+  if (!store.overrides[card.id]) store.overrides[card.id] = { ...card.defaults };
+  return { ...card.defaults, ...store.overrides[card.id] };
+}
+
+function setVal(cardId, slot, val) {
+  const card = DECK.find(d => d.id === cardId);
+  if (!card) return;
+  if (!store.overrides[cardId]) store.overrides[cardId] = { ...card.defaults };
+  store.overrides[cardId][slot] = val;
+  saveStore();
+}
+
+function touchRecent(cardId) {
+  store.recent = [cardId, ...(store.recent || []).filter(id => id !== cardId)].slice(0, 8);
+  saveStore();
+}
+
+function buildPlainPrompt(card, vals) {
+  return card.template.map(p => (typeof p === "string" ? p : (vals[p.slot] || ""))).join("");
+}
+
+function buildHighlightedPrompt(card, vals) {
+  return card.template.map(p => {
+    if (typeof p === "string") return escHtml(p);
+    const meta = getSlotMeta(card.cat, p.slot);
+    return `<span class="pp-mark ${meta.mcls}">${escHtml(vals[p.slot] || "")}</span>`;
+  }).join("");
+}
+
+function renderHeroPreview() {
+  const card = getCard();
+  const vals = getVals(card);
+  document.getElementById("heroPreview").innerHTML = card.template.map(part => {
+    if (typeof part === "string") return `<span>${escHtml(part)}</span>`;
+    const meta = getSlotMeta(card.cat, part.slot);
+    return `<span class="chip ${meta.cls}" style="cursor:pointer" onclick="jumpToBuilderSlot('${part.slot}')">${escHtml(vals[part.slot])}</span>`;
+  }).join("");
+}
+
+function jumpToBuilderSlot(slot) {
+  document.getElementById("builder").scrollIntoView({ behavior: "smooth" });
+  setTimeout(() => {
+    const btn = document.querySelector(`#sentenceMount .chip[data-slot="${slot}"]`);
+    if (btn) openPop(slot, btn);
+  }, 380);
+}
+
+function renderCategories() {
+  document.getElementById("catGrid").innerHTML = CATS.map(c => {
+    const count = DECK.filter(d => d.cat === c.id).length;
+    return `<button type="button" class="cat-card ${c.id === activeCat ? "active" : ""}" onclick="pickCategory('${c.id}')">
+      <div class="cat-top">
+        <span class="cat-icon">${CAT_ICONS[c.id] || ""}</span>
+        <span class="cat-num">${count} 張</span>
+      </div>
+      <div class="cat-title">${escHtml(c.label)}</div>
+      <div class="cat-desc">${escHtml(c.desc)}</div>
+    </button>`;
+  }).join("");
+}
+
+function renderShelf() {
+  const catObj = CATS.find(c => c.id === activeCat) || CATS[0];
+  const cards = DECK.filter(d => d.cat === activeCat);
+  document.getElementById("activeCatDesc").textContent = `${catObj.label} — ${catObj.desc}`;
+  document.getElementById("activeDeckMeta").textContent = `顯示 ${cards.length} / ${DECK.length} 張`;
+
+  document.getElementById("cardShelf").innerHTML = cards.map((c, idx) => {
+    const isFav = store.favorites.includes(c.id);
+    return `<button type="button" class="recipe-tile ${c.id === activeCardId ? "active" : ""}" onclick="pickCard('${c.id}', true)">
+      <div class="tile-top">
+        <span class="tile-idx">0${idx + 1}</span>
+        ${isFav ? '<span class="tile-fav" aria-label="已收藏">★</span>' : ""}
+      </div>
+      <div class="tile-title">${escHtml(c.title)}</div>
+      <div class="tile-desc">${escHtml(c.desc)}</div>
+    </button>`;
+  }).join("");
+}
+
+function renderBuilder(animate = false) {
+  const card = getCard();
+  const catObj = CATS.find(c => c.id === card.cat) || CATS[0];
+  const vals = getVals(card);
+  const isFav = store.favorites.includes(card.id);
+
+  document.getElementById("cardCatBadge").textContent = catObj.label;
+  document.getElementById("cardTitle").textContent = card.title;
+  document.getElementById("favBtn").textContent = isFav ? "★ 已收藏" : "☆ 收藏配方";
+  document.getElementById("favCountBadge").textContent = String(store.favorites.length);
+
+  document.getElementById("sentenceMount").innerHTML = card.template.map(part => {
+    if (typeof part === "string") return `<span>${escHtml(part)}</span>`;
+    const meta = getSlotMeta(card.cat, part.slot);
+    const isOpen = activeSlot === part.slot;
+    return `<button type="button" class="chip ${meta.cls} ${isOpen ? "open" : ""}" data-slot="${part.slot}" onclick="openPop('${part.slot}', this)">${escHtml(vals[part.slot])}</button>`;
+  }).join("");
+
+  document.getElementById("slotDock").innerHTML = SLOTS.map(slot => {
+    const meta = getSlotMeta(card.cat, slot);
+    const isOpen = activeSlot === slot;
+    return `<button type="button" class="slot-tile ${isOpen ? "active" : ""}" onclick="openPopFromDock('${slot}')">
+      <div class="slot-lbl"><i style="background:${meta.dot}"></i>${escHtml(meta.short)}</div>
+      <div class="slot-val">${escHtml(vals[slot])}</div>
+    </button>`;
+  }).join("");
+
+  const previewEl = document.getElementById("livePreview");
+  previewEl.innerHTML = buildHighlightedPrompt(card, vals);
+  previewEl.classList.remove("fade");
+  void previewEl.offsetWidth;
+  previewEl.classList.add("fade");
+
+  document.getElementById("cmpBad").textContent = card.lazy;
+  document.getElementById("cmpGood").textContent = buildPlainPrompt(card, vals);
+
+  if (animate) {
+    const bc = document.getElementById("builderCard");
+    bc.classList.remove("shuffling");
+    void bc.offsetWidth;
+    bc.classList.add("shuffling");
+  }
+}
+
+function renderAll(animate = false) {
+  renderHeroPreview();
+  renderCategories();
+  renderShelf();
+  renderBuilder(animate);
+}
+
+function pickCategory(catId) {
+  activeCat = catId;
+  const first = DECK.find(d => d.cat === catId);
+  if (first) {
+    activeCardId = first.id;
+    touchRecent(first.id);
+  }
+  closePop();
+  renderAll(true);
+}
+
+function pickCard(cardId, scrollToBuilder = false) {
+  const found = DECK.find(d => d.id === cardId);
+  if (!found) return;
+  activeCat = found.cat;
+  activeCardId = found.id;
+  touchRecent(found.id);
+  closePop();
+  closeDrawer();
+  renderAll(true);
+  if (scrollToBuilder) {
+    document.getElementById("builder").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+function openPopFromDock(slot) {
+  const el = document.querySelector(`#slotDock .slot-tile:nth-child(${SLOTS.indexOf(slot) + 1})`);
+  openPop(slot, el || document.getElementById("builderCard"));
+}
+
+function openCustomPicker() {
+  openPopFromDock("role");
+  setTimeout(() => document.getElementById("popInput").focus(), 100);
+}
+
+function openPop(slot, anchorEl) {
+  activeSlot = slot;
+  const card = getCard();
+  const vals = getVals(card);
+  const meta = getSlotMeta(card.cat, slot);
+  const opts = card.options[slot] || [];
+
+  document.getElementById("popTitle").textContent = meta.label;
+  document.getElementById("popChips").innerHTML = opts.map(opt => {
+    const sel = vals[slot] === opt ? "selected" : "";
+    return `<button type="button" class="pop-opt ${sel}" data-val="${escHtml(opt)}" onclick="chooseOpt('${slot}', this.dataset.val)">${escHtml(opt)}</button>`;
+  }).join("");
+  document.getElementById("popInput").value = vals[slot] || "";
+
+  const pop = document.getElementById("popover");
+  const backdrop = document.getElementById("backdrop");
+  pop.classList.add("show");
+  backdrop.classList.add("show");
+  renderBuilder(false);
+
+  if (window.innerWidth > 640 && anchorEl) {
+    const rect = anchorEl.getBoundingClientRect();
+    const pw = Math.min(370, window.innerWidth - 24);
+    const ph = pop.offsetHeight || 240;
+    let left = Math.max(12, Math.min(window.innerWidth - pw - 12, rect.left + rect.width / 2 - pw / 2));
+    let top = rect.bottom + 10;
+    if (top + ph > window.innerHeight - 16) top = Math.max(12, rect.top - ph - 10);
+    pop.style.left = left + "px";
+    pop.style.top = top + "px";
+  }
+}
+
+function closePop() {
+  activeSlot = null;
+  document.getElementById("popover").classList.remove("show");
+  if (!document.getElementById("drawer").classList.contains("open")) {
+    document.getElementById("backdrop").classList.remove("show");
+  }
+  renderBuilder(false);
+}
+
+function chooseOpt(slot, val) {
+  setVal(getCard().id, slot, val);
+  closePop();
+  renderHeroPreview();
+}
+
+function applyCustom() {
+  const val = document.getElementById("popInput").value.trim();
+  if (!val || !activeSlot) { closePop(); return; }
+  setVal(getCard().id, activeSlot, val);
+  closePop();
+  renderHeroPreview();
+  showToast("已套用自訂文字。");
+}
+
+document.getElementById("popInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") applyCustom();
+  if (e.key === "Escape") closePop();
+});
+
+function shuffleSlots() {
+  const card = getCard();
+  const vals = getVals(card);
+  for (const s of SLOTS) {
+    const arr = card.options[s] || [];
+    if (arr.length > 1) {
+      const others = arr.filter(x => x !== vals[s]);
+      setVal(card.id, s, others[Math.floor(Math.random() * others.length)]);
+    }
+  }
+  renderAll(true);
+  showToast("已重新組合這張配方卡。");
+}
+
+function randomCard() {
+  const others = DECK.filter(d => d.id !== activeCardId);
+  const pick = others[Math.floor(Math.random() * others.length)];
+  if (!pick) return;
+  activeCat = pick.cat;
+  activeCardId = pick.id;
+  touchRecent(pick.id);
+  closePop();
+  renderAll(true);
+  document.getElementById("builder").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  showToast(`已抽中「${pick.title}」`);
+}
+
+function resetCurrentCard() {
+  const card = getCard();
+  store.overrides[card.id] = { ...card.defaults };
+  saveStore();
+  renderAll(true);
+  showToast("已還原為這張配方卡的預設內容。");
+}
+
+function toggleFavorite() {
+  const id = getCard().id;
+  if (store.favorites.includes(id)) {
+    store.favorites = store.favorites.filter(x => x !== id);
+    showToast("已從收藏移除。");
+  } else {
+    store.favorites = [id, ...store.favorites];
+    showToast("已加入常用收藏。");
+  }
+  saveStore();
+  renderShelf();
+  renderBuilder(false);
+}
+
+function removeFavorite(id, ev) {
+  ev.stopPropagation();
+  store.favorites = store.favorites.filter(x => x !== id);
+  saveStore();
+  renderDrawerLists();
+  renderShelf();
+  renderBuilder(false);
+}
+
+function openDrawer() {
+  renderDrawerLists();
+  document.getElementById("drawer").classList.add("open");
+  document.getElementById("backdrop").classList.add("show");
+}
+
+function closeDrawer() {
+  document.getElementById("drawer").classList.remove("open");
+  if (!document.getElementById("popover").classList.contains("show")) {
+    document.getElementById("backdrop").classList.remove("show");
+  }
+}
+
+function renderDrawerLists() {
+  const favMount = document.getElementById("favList");
+  const recMount = document.getElementById("recentList");
+  const renderItems = (ids, allowDel) => {
+    const valid = ids.map(id => DECK.find(d => d.id === id)).filter(Boolean);
+    if (!valid.length) return `<div class="dr-empty">${allowDel ? "尚未收藏配方卡，點「☆ 收藏配方」即可儲存。" : "瀏覽其他卡片後會自動記錄在這裡。"}</div>`;
+    return valid.map(c => {
+      const cat = CATS.find(x => x.id === c.cat);
+      return `<div class="dr-item" onclick="pickCard('${c.id}', true)">
+        <div><b>${escHtml(c.title)}</b><small>${escHtml(cat ? cat.label : c.cat)}</small></div>
+        ${allowDel ? `<button type="button" class="dr-del" aria-label="移除" onclick="removeFavorite('${c.id}', event)">移除</button>` : ""}
+      </div>`;
+    }).join("");
+  };
+  favMount.innerHTML = renderItems(store.favorites || [], true);
+  recMount.innerHTML = renderItems(store.recent || [], false);
+}
+
+async function copyTextSafe(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+    return true;
+  }
+}
+
+async function copyPrompt() {
+  const card = getCard();
+  const text = buildPlainPrompt(card, getVals(card));
+  await copyTextSafe(text);
+  touchRecent(card.id);
+  sendPulse("copy");
+  const btn = document.getElementById("copyBtn");
+  btn.textContent = "✓ 已複製！直接貼給 AI";
+  setTimeout(() => { btn.textContent = "複製給 ChatGPT / Gemini"; }, 2200);
+  showToast("已複製完整 Prompt，可直接貼上使用。");
+}
+
+async function shareCardLink() {
+  const card = getCard();
+  const vals = getVals(card);
+  try {
+    const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(vals)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    const url = `${location.origin}${location.pathname}?c=${encodeURIComponent(card.id)}&s=${b64}#builder`;
+    await copyTextSafe(url);
+    sendPulse("share");
+    showToast("已複製分享連結，傳給朋友會打開相同組合。");
+  } catch {
+    await copyTextSafe(location.href);
+    showToast("已複製頁面連結。");
+  }
+}
+
+function toggleCompare() {
+  const box = document.getElementById("compareBox");
+  const btn = document.getElementById("toggleCmpBtn");
+  const hidden = box.classList.toggle("hidden");
+  btn.textContent = hidden ? "看看為什麼這樣問更好" : "收起對比";
+  if (!hidden) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toastMsg");
+  el.textContent = msg;
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => { el.textContent = ""; }, 2600);
+}
+
+// Anonymous aggregate usage counter via Cloudflare D1 (zero prompt text sent)
+function paintStats(data) {
+  if (!data || !data.ok) return;
+  const pill = document.getElementById("liveStatsPill");
+  const txt = document.getElementById("liveStatsText");
+  if (!pill || !txt) return;
+  txt.textContent = `已組出 ${data.total_conversions || 0} 次・${data.visits || 0} 造訪`;
+  pill.classList.remove("hidden");
+}
+function sendPulse(event) {
+  fetch(`${PULSE_BASE}/api/pulse/promptcard`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ event }),
+  }).then(r => r.json()).then(paintStats).catch(() => {});
+}
+function initStats() {
+  try {
+    if (!sessionStorage.getItem("pc_visited")) {
+      sessionStorage.setItem("pc_visited", "1");
+      sendPulse("visit");
+      return;
+    }
+  } catch {}
+  fetch(`${PULSE_BASE}/api/stats/promptcard`).then(r => r.json()).then(paintStats).catch(() => {});
+}
+
+applySharedUrl();
+touchRecent(activeCardId);
+renderAll(false);
+initStats();
+</script>
+</body>
+</html>
